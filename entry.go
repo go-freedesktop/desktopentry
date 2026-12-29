@@ -123,6 +123,10 @@ type Entry struct {
 
 	// Actions are the extra launch verbs.
 	Actions []Action
+
+	// DBusActivatable tells if the application should be launched via DBus
+	// instead of Exec field.
+	DBusActivatable bool
 }
 
 // Parse reads a desktop entry from r using the process default locale.
@@ -177,22 +181,23 @@ func ParseFile(path string) (*Entry, error) {
 // fromDesktop copies the rkoesters entry into our launcher-facing type.
 func fromDesktop(de *desktop.Entry) *Entry {
 	e := &Entry{
-		Type:           de.Type.String(),
-		Name:           de.Name,
-		GenericName:    de.GenericName,
-		Comment:        de.Comment,
-		Exec:           de.Exec,
-		TryExec:        de.TryExec,
-		Icon:           de.Icon,
-		Categories:     de.Categories,
-		Keywords:       de.Keywords,
-		MimeType:       de.MimeType,
-		NoDisplay:      de.NoDisplay,
-		Hidden:         de.Hidden,
-		Terminal:       de.Terminal,
-		OnlyShowIn:     de.OnlyShowIn,
-		NotShowIn:      de.NotShowIn,
-		StartupWMClass: de.StartupWMClass,
+		Type:            de.Type.String(),
+		Name:            de.Name,
+		GenericName:     de.GenericName,
+		Comment:         de.Comment,
+		Exec:            de.Exec,
+		TryExec:         de.TryExec,
+		Icon:            de.Icon,
+		Categories:      de.Categories,
+		Keywords:        de.Keywords,
+		MimeType:        de.MimeType,
+		NoDisplay:       de.NoDisplay,
+		Hidden:          de.Hidden,
+		Terminal:        de.Terminal,
+		OnlyShowIn:      de.OnlyShowIn,
+		NotShowIn:       de.NotShowIn,
+		StartupWMClass:  de.StartupWMClass,
+		DBusActivatable: de.DBusActivatable,
 	}
 	for _, a := range de.Actions {
 		e.Actions = append(e.Actions, Action{

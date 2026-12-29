@@ -27,15 +27,25 @@ import "strings"
 // quotes with backslash escapes) before substitution. An entry without an
 // Exec key yields [ErrNoExec]; a malformed value yields [ErrBadExec].
 func (e *Entry) ExpandExec(files []string, url string) ([]string, error) {
-	return ExpandExec(e, files, url)
+	return ExpandExec(e.Exec, e, files, url)
+}
+
+func (e *Entry) ExpandAction(action string, files []string, url string) ([]string, error) {
+	for i := range e.Actions {
+		a := &e.Actions[i]
+		if a.ID == action {
+			return ExpandExec(a.Exec, e, files, url)
+		}
+	}
+	return nil, ErrNoExec
 }
 
 // ExpandExec is the package-level form of [Entry.ExpandExec].
-func ExpandExec(e *Entry, files []string, url string) ([]string, error) {
-	if strings.TrimSpace(e.Exec) == "" {
+func ExpandExec(command string, e *Entry, files []string, url string) ([]string, error) {
+	if strings.TrimSpace(command) == "" {
 		return nil, ErrNoExec
 	}
-	tokens, err := tokenizeExec(e.Exec)
+	tokens, err := tokenizeExec(command)
 	if err != nil {
 		return nil, err
 	}
